@@ -72,6 +72,10 @@
   ],
   "rewrites": [
     {
+      "source": "/models/excav-pano1.jpg",
+      "destination": "https://d2ol7oe51mr4n9.cloudfront.net/user_3H6qFIzqF6BwMNvb5cjV9tnt8Og/2cbd8d79-4ffd-452d-a0c3-b636eb8c9ab8.jpg"
+    },
+    {
       "source": "/models/broom-worn.glb",
       "destination": "https://d2ol7oe51mr4n9.cloudfront.net/user_3H6qFIzqF6BwMNvb5cjV9tnt8Og/79a0d575-708f-4cb8-b852-a3966dd5fe20.glb"
     },
