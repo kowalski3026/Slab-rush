@@ -8268,7 +8268,7 @@ function panoWorld(){new THREE.TextureLoader().load(SPW.pano,tex=>{if(!SPW.on){t
   cyl.renderOrder=-100;cyl.frustumCulled=false;cyl.onBeforeRender=(r,s,c)=>{cyl.position.setFromMatrixPosition(c.matrixWorld);cyl.updateMatrixWorld(true)};cyl.rotation.y=SPW.panoRot||0;G.add(cyl);G.userData.cyl=cyl;
   const top=new THREE.Mesh(new THREE.CircleGeometry(R,64).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:avg(0,2),depthTest:false,depthWrite:false,fog:false,toneMapped:false}));top.position.y=Hc/2-.01;top.renderOrder=-99;top.frustumCulled=false;cyl.add(top);
   const bot=new THREE.Mesh(new THREE.CircleGeometry(R,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:avg(30,32),depthTest:false,depthWrite:false,fog:false,toneMapped:false}));bot.position.y=-Hc/2+.01;bot.renderOrder=-99;bot.frustumCulled=false;cyl.add(bot);
-  const under=splatUnder(34,avg(26,32),.6);G.add(under);
+  const under=splatUnder(17,avg(26,32),.45);G.add(under);
   G.userData.dispose=()=>{tex.dispose();cyl.geometry.dispose();cyl.material.dispose();top.geometry.dispose();top.material.dispose();bot.geometry.dispose();bot.material.dispose();under.geometry.dispose();under.material.dispose()};
   SPW.mesh=G;scene.add(G);SPW.bg=scene.background;scene.background=avg(0,2);splatHide()},undefined,e=>{console.warn('pano',e);SPW.on=false})}
 function splatWorldOn(){if(SPW.on)return;SPW.on=true;if(SPW.mode==='pano'){panoWorld();return}
