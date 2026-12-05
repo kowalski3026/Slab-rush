@@ -8258,7 +8258,7 @@ const SPW={on:false,mesh:null,hid:[],url:'models/excav-site.splat',pano:'models/
 function splatUnder(R,col,fade){const sh=new THREE.Shape().absarc(0,0,R,0,Math.PI*2),hx=RW/2+.6,hz=RD/2+.6,ho=new THREE.Path();ho.moveTo(RCX-hx,-(RCZ-hz));ho.lineTo(RCX+hx,-(RCZ-hz));ho.lineTo(RCX+hx,-(RCZ+hz));ho.lineTo(RCX-hx,-(RCZ+hz));sh.holes.push(ho);
   const geo=new THREE.ShapeGeometry(sh,64),uv=geo.attributes.uv,ps=geo.attributes.position;for(let k=0;k<ps.count;k++)uv.setXY(k,ps.getX(k)/(2*R)+.5,ps.getY(k)/(2*R)+.5);geo.rotateX(-Math.PI/2);
   const mat=new THREE.MeshLambertMaterial({color:col});if(fade){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),gr=x.createRadialGradient(128,128,128*fade,128,128,127);gr.addColorStop(0,'#fff');gr.addColorStop(1,'#000');x.fillStyle=gr;x.fillRect(0,0,256,256);mat.alphaMap=new THREE.CanvasTexture(c);mat.transparent=true;mat.depthWrite=false}
-  const u=new THREE.Mesh(geo,mat);u.position.y=-.7;u.receiveShadow=true;u.name='splatUnder';return u}
+  const u=new THREE.Mesh(geo,mat);u.position.y=SPW.mode==='pano'?-.03:-.7;u.receiveShadow=true;u.name='splatUnder';return u}
 function panoWorld(){new THREE.TextureLoader().load(SPW.pano,tex=>{if(!SPW.on){tex.dispose();return}
   const im=tex.image,W=im.width,H=im.height,cv=document.createElement('canvas');cv.width=64;cv.height=32;const cx=cv.getContext('2d');cx.drawImage(im,0,0,64,32);const px=cx.getImageData(0,0,64,32).data;
   const avg=(y0,y1)=>{let r=0,g2=0,b=0,n=0;for(let y=y0;y<y1;y++)for(let x=0;x<64;x++){const o=(y*64+x)*4;r+=px[o];g2+=px[o+1];b+=px[o+2];n++}return new THREE.Color(r/n/255,g2/n/255,b/n/255).convertSRGBToLinear()};
@@ -8270,13 +8270,13 @@ function panoWorld(){new THREE.TextureLoader().load(SPW.pano,tex=>{if(!SPW.on){t
   const bot=new THREE.Mesh(new THREE.CircleGeometry(R,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:avg(30,32),depthTest:false,depthWrite:false,fog:false,toneMapped:false}));bot.position.y=-Hc/2+.01;bot.renderOrder=-99;bot.frustumCulled=false;cyl.add(bot);
   const under=splatUnder(17,avg(26,32),.45);G.add(under);
   G.userData.dispose=()=>{tex.dispose();cyl.geometry.dispose();cyl.material.dispose();top.geometry.dispose();top.material.dispose();bot.geometry.dispose();bot.material.dispose();under.geometry.dispose();under.material.dispose()};
-  SPW.mesh=G;scene.add(G);SPW.bg=scene.background;scene.background=avg(0,2);splatHide()},undefined,e=>{console.warn('pano',e);SPW.on=false})}
+  SPW.mesh=G;SPW.sky=avg(0,2);scene.add(G);G.visible=false;splatTick(0)},undefined,e=>{console.warn('pano',e);SPW.on=false})}
 function splatWorldOn(){if(SPW.on)return;SPW.on=true;if(SPW.mode==='pano'){panoWorld();return}
   const go=()=>{if(!SPW.on)return;const ex=exG.position.x,ez=exG.position.z;SPLAT.load(SPW.url,{cut:[RCX-RW/2-.6,RCZ-RD/2-.6,RCX+RW/2+.6,RCZ+RD/2+.6,4],keep:(x,y,z)=>y>16||Math.hypot(x-ex,z-ez)>13}).then(m=>{if(!SPW.on){m.userData.dispose();return}SPW.mesh=m;scene.add(m);m.add(splatUnder(400,0x6e5a45));splatHide()}).catch(e=>{console.warn('splat world',e);SPW.on=false})};
   if(window.SPLAT)go();else{const s=document.createElement('script');s.src='splat.js';s.onload=go;s.onerror=()=>{SPW.on=false};document.head.appendChild(s)}}
 function splatHide(){const bb=new THREE.Box3(),sz=new THREE.Vector3(),ct=new THREE.Vector3();scene.children.forEach(o=>{if(!o.visible||o===SPW.mesh||o.isLight||o===exG||o===dumpT||o===siteG||SPW.hid.includes(o))return;
   bb.setFromObject(o);if(bb.isEmpty())return;bb.getSize(sz);bb.getCenter(ct);const m=Math.max(sz.x,sz.y,sz.z);if((m>40&&(m<355||SPW.mode==='pano'))||(m>12&&ct.y<20&&Math.hypot(ct.x-RCX,ct.z-RCZ)>25)){o.visible=false;SPW.hid.push(o)}})}
-function splatTick(dt){if(!SPW.mesh)return;SPW.t+=dt;if(SPW.t>1){SPW.t=0;SPW.hid.forEach(o=>o.visible=false);splatHide()}}
+function splatTick(dt){if(!SPW.mesh)return;if(SPW.mode==='pano'){const want=!!cabOn;if(SPW.mesh.visible!==want){SPW.mesh.visible=want;if(want){SPW.bg=scene.background;scene.background=SPW.sky;splatHide()}else{SPW.hid.forEach(o=>o.visible=true);SPW.hid=[];if(SPW.bg!==null){scene.background=SPW.bg;SPW.bg=null}}}if(!want)return}SPW.t+=dt;if(SPW.t>1){SPW.t=0;SPW.hid.forEach(o=>o.visible=false);splatHide()}}
 function splatWorldOff(){if(!SPW.on&&!SPW.mesh)return;SPW.on=false;SPW.hid.forEach(o=>o.visible=true);SPW.hid=[];if(SPW.bg!==null){scene.background=SPW.bg;SPW.bg=null}if(SPW.mesh){scene.remove(SPW.mesh);try{SPW.mesh.userData.dispose()}catch(e){}SPW.mesh=null}}
 function startPractice(p){if(!practiceSave)practiceSave={prepOn,mode,cabOn,jobIdx};practice=p;daily=null;
   const i=LEVELS.findIndex(L=>L.id===p.lv);if(i<0)return;jobIdx=i;prepOn=!!p.prep;mode='free';if(p.cab)cabOn=true;
