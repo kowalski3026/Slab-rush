@@ -8262,10 +8262,10 @@ function splatUnder(R,col,fade){const sh=new THREE.Shape().absarc(0,0,R,0,Math.P
 function panoWorld(){new THREE.TextureLoader().load(SPW.pano,tex=>{if(!SPW.on){tex.dispose();return}
   const im=tex.image,W=im.width,H=im.height,cv=document.createElement('canvas');cv.width=64;cv.height=32;const cx=cv.getContext('2d');cx.drawImage(im,0,0,64,32);const px=cx.getImageData(0,0,64,32).data;
   const avg=(y0,y1)=>{let r=0,g2=0,b=0,n=0;for(let y=y0;y<y1;y++)for(let x=0;x<64;x++){const o=(y*64+x)*4;r+=px[o];g2+=px[o+1];b+=px[o+2];n++}return new THREE.Color(r/n/255,g2/n/255,b/n/255).convertSRGBToLinear()};
-  tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=THREE.RepeatWrapping;tex.repeat.x=-1;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-  const R=150,Hc=2*Math.PI*R*H/W,G=new THREE.Group();G.name='panoWorld';
+  tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=THREE.RepeatWrapping;tex.repeat.x=-(SPW.panoRep||2);tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  const R=150,Hc=2*Math.PI*R*H/W/(SPW.panoRep||2),G=new THREE.Group();G.name='panoWorld';
   const cyl=new THREE.Mesh(new THREE.CylinderGeometry(R,R,Hc,96,1,true),new THREE.MeshBasicMaterial({map:tex,side:THREE.BackSide,depthTest:false,depthWrite:false,fog:false,toneMapped:false}));
-  cyl.renderOrder=-100;cyl.frustumCulled=false;cyl.onBeforeRender=(r,s,c)=>{cyl.position.setFromMatrixPosition(c.matrixWorld);cyl.updateMatrixWorld(true)};cyl.rotation.y=SPW.panoRot||0;G.add(cyl);G.userData.cyl=cyl;
+  cyl.renderOrder=-100;cyl.frustumCulled=false;cyl.onBeforeRender=(r,s,c)=>{cyl.position.setFromMatrixPosition(c.matrixWorld);cyl.position.y+=(SPW.panoHz||0)*Hc;cyl.updateMatrixWorld(true)};cyl.rotation.y=SPW.panoRot||0;G.add(cyl);G.userData.cyl=cyl;
   const top=new THREE.Mesh(new THREE.CircleGeometry(R,64).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:avg(0,2),depthTest:false,depthWrite:false,fog:false,toneMapped:false}));top.position.y=Hc/2-.01;top.renderOrder=-99;top.frustumCulled=false;cyl.add(top);
   const bot=new THREE.Mesh(new THREE.CircleGeometry(R,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:avg(30,32),depthTest:false,depthWrite:false,fog:false,toneMapped:false}));bot.position.y=-Hc/2+.01;bot.renderOrder=-99;bot.frustumCulled=false;cyl.add(bot);
   const under=splatUnder(17,avg(26,32),.45);G.add(under);
