@@ -8252,7 +8252,7 @@ const AUTOSET={float:.1,edge:.56,trowel:.62,joint:.6,broom:.58,color:.5,release:
    The Excavator sim (practice 'cab') swaps the code-built yard for a gaussian splat of a real-looking dig site (splat.js, loaded on demand).
    The splat file is already in game space (feet, ground y=0, the dirt lot centred on the pad). Its ground splats over the dig are cut away so the
    3D pit shows there; the excavator, truck, pit, piles and sky stay 3D. Big code-built scenery (houses, terrain, yard ground) is hidden while it's on. */
-const SPW={on:false,mesh:null,hid:[],url:'models/excav-site.splat',pano:'models/excav-pano1.jpg',mode:'pano',t:0,bg:null};
+const SPW={on:false,mesh:null,hid:[],url:'models/excav-site.splat',pano:'models/excav-pano1.jpg',panoS:4.4/8,/* cab eye 4.4 ft vs photo taken from ~8 ft: squash the photo below the horizon so its ground meets the 3D ground */mode:'pano',t:0,bg:null};
 /* v442: Excavator sim backdrop = 360 photo wrapped round the cab (cylinder that rides with the camera so the horizon stays put).
    The gaussian splat path (splat.js) is kept for a real phone scan later: set SPW.mode='splat'. */
 function splatUnder(R,col,fade){const sh=new THREE.Shape().absarc(0,0,R,0,Math.PI*2),hx=RW/2+.6,hz=RD/2+.6,ho=new THREE.Path();ho.moveTo(RCX-hx,-(RCZ-hz));ho.lineTo(RCX+hx,-(RCZ-hz));ho.lineTo(RCX+hx,-(RCZ+hz));ho.lineTo(RCX-hx,-(RCZ+hz));sh.holes.push(ho);
@@ -8264,10 +8264,11 @@ function panoWorld(){new THREE.TextureLoader().load(SPW.pano,tex=>{if(!SPW.on){t
   const avg=(y0,y1)=>{let r=0,g2=0,b=0,n=0;for(let y=y0;y<y1;y++)for(let x=0;x<64;x++){const o=(y*64+x)*4;r+=px[o];g2+=px[o+1];b+=px[o+2];n++}return new THREE.Color(r/n/255,g2/n/255,b/n/255).convertSRGBToLinear()};
   tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=THREE.RepeatWrapping;tex.repeat.x=-(SPW.panoRep||2);tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
   const R=150,Hc=2*Math.PI*R*H/W/(SPW.panoRep||2),G=new THREE.Group();G.name='panoWorld';
-  const cyl=new THREE.Mesh(new THREE.CylinderGeometry(R,R,Hc,96,1,true),new THREE.MeshBasicMaterial({map:tex,side:THREE.BackSide,depthTest:false,depthWrite:false,fog:false,toneMapped:false}));
+  const S=SPW.panoS||.55,cg=new THREE.CylinderGeometry(R,R,Hc,96,8,true),cp=cg.attributes.position;for(let k=0;k<cp.count;k++){const y=cp.getY(k);if(y<0)cp.setY(k,y*S)}cg.computeBoundingSphere();
+  const cyl=new THREE.Mesh(cg,new THREE.MeshBasicMaterial({map:tex,side:THREE.BackSide,depthTest:false,depthWrite:false,fog:false,toneMapped:false}));
   cyl.renderOrder=-100;cyl.frustumCulled=false;cyl.onBeforeRender=(r,s,c)=>{cyl.position.setFromMatrixPosition(c.matrixWorld);cyl.position.y+=(SPW.panoHz||0)*Hc;cyl.updateMatrixWorld(true)};cyl.rotation.y=SPW.panoRot||0;G.add(cyl);G.userData.cyl=cyl;
   const top=new THREE.Mesh(new THREE.CircleGeometry(R,64).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:avg(0,2),depthTest:false,depthWrite:false,fog:false,toneMapped:false}));top.position.y=Hc/2-.01;top.renderOrder=-99;top.frustumCulled=false;cyl.add(top);
-  const bot=new THREE.Mesh(new THREE.CircleGeometry(R,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:avg(30,32),depthTest:false,depthWrite:false,fog:false,toneMapped:false}));bot.position.y=-Hc/2+.01;bot.renderOrder=-99;bot.frustumCulled=false;cyl.add(bot);
+  const bot=new THREE.Mesh(new THREE.CircleGeometry(R,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:avg(30,32),depthTest:false,depthWrite:false,fog:false,toneMapped:false}));bot.position.y=-Hc/2*S+.01;bot.renderOrder=-99;bot.frustumCulled=false;cyl.add(bot);
   const under=splatUnder(17,avg(26,32),.45);G.add(under);
   G.userData.dispose=()=>{tex.dispose();cyl.geometry.dispose();cyl.material.dispose();top.geometry.dispose();top.material.dispose();bot.geometry.dispose();bot.material.dispose();under.geometry.dispose();under.material.dispose()};
   SPW.mesh=G;SPW.sky=avg(0,2);scene.add(G);G.visible=false;splatTick(0)},undefined,e=>{console.warn('pano',e);SPW.on=false})}
