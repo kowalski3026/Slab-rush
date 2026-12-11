@@ -8133,7 +8133,7 @@ function prepRow(SC){const sp=prepSpeed();if(!sp)return null;const q=prepQual(SC
 function prepCash(crew){const r=PREPT.res;if(!r||!PREPT.on)return 0;const k=Math.max(-.5,Math.min(1,(1-r.r)*2.5));return Math.round(crew*.15*(k>0?k*r.gate:k))}
 // v218: between jobs (job list, plan, results) no hand tools, screed, rake or concrete roll are left standing on the lawn
 function toolsOff(){[screedG,mound,rakeG,rakeMound,workerG,tape,tapeCase,floatG,edgerG,grooverG,broomG,trowelG,guide,wandG,EXFX,powerG,handG,forearm,wrist,stripBand,msBands].forEach(o=>{if(o)o.visible=false});if(typeof dotIM!=='undefined'&&dotIM)dotIM.visible=false}
-function startJob(){try{if(!(practice&&practice.k==='cab'))splatWorldOff()}catch(e){}try{if(typeof BKD!=='undefined'&&BKD.on){bkdOff();BKD.farDone=false}}catch(e){}/* v332: rebuild the photo layer every start/retry; its clip planes were left over from the last run and hid the dug pit behind the photo's driveway */
+function startJob(){if(!renderer){/* v446: no WebGL: say so on top of everything instead of crashing on the first texture */const d=document.querySelector('.nogl');if(d){d.style.cssText='position:fixed;inset:0;z-index:9999;display:grid;place-content:center;text-align:center;padding:24px;background:#16130f;color:#eee;font-size:18px;line-height:1.4';d.textContent='This game needs 3D graphics (WebGL), and this browser has it turned off. Open it in Chrome, or turn on hardware acceleration in the browser settings.'}return}try{if(!(practice&&practice.k==='cab'))splatWorldOff()}catch(e){}try{if(typeof BKD!=='undefined'&&BKD.on){bkdOff();BKD.farDone=false}}catch(e){}/* v332: rebuild the photo layer every start/retry; its clip planes were left over from the last run and hid the dug pit behind the photo's driveway */
   stage=0;toolsOff();rk.used=false;rk.load=0;
   applyLevel(LEVELS[jobIdx]);try{bkdLoad(LV)}catch(e){}try{MUD.age.fill(99)}catch(e){}
   initAudio();if(AC&&AC.state==='suspended')AC.resume();
@@ -8699,7 +8699,7 @@ const BKD={on:false,L:null,tex:null,quad:null,P:new THREE.Vector3(),Q:new THREE.
    same 3D layout of the yard. Only the current view (and the one being loaded) is kept on the GPU. */
 function bkdC(L){L=L||BKD.L||LV;const C=L&&L.paint;if(!C||!C.views)return C;const k=BKD.vi|0;if(C._vc&&C._vk===k)return C._vc;C._vk=k;return C._vc=Object.assign({},C,C.views[k]||{})}
 function bkdTex(src,cb){const c=BKD.cache||(BKD.cache={});let e=c[src];if(e&&e.t){if(cb)cb(e.t);return}if(e){if(cb)e.cb.push(cb);return}
-  e=c[src]={t:null,cb:cb?[cb]:[]};new THREE.TextureLoader().load(src,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;
+  e=c[src]={t:null,cb:cb?[cb]:[]};new THREE.TextureLoader().load(src,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer?Math.min(8,renderer.capabilities.getMaxAnisotropy()):1;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;
     e.t=t;const f=e.cb;e.cb=[];f.forEach(g=>g(t))},undefined,()=>{console.warn('paint: could not load',src);delete c[src]})}
 function bkdDrop(t){const c=BKD.cache||{};for(const k in c)if(c[k].t===t){delete c[k];t.dispose()}}
 function bkdLoad(L){const C=L&&L.paint;if(!C)return;if(!BKD.load||BKD.load.L!==L){BKD.vi=0;BKD.want=null;BKD.yb=0}try{lpLoad(lpKey(L))}catch(e){}const V=bkdC(L),src=formPrep()&&V.imgPrep?V.imgPrep:V.img;if(BKD.load&&BKD.load.L===L&&BKD.load.src===src)return;BKD.load={L,src,ok:false};// a full job (dig first) uses the 'before' painting: lawn where the pad goes

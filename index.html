@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name="sr-ver" content="v445"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>.season{display:grid;gap:1px;padding:8px 10px;border-radius:10px;background:linear-gradient(90deg,rgba(224,112,40,.25),rgba(224,112,40,.06));border:1px solid rgba(224,112,40,.5);margin-top:8px}.season b{font:400 14px var(--f-game);color:#ffcf8a}.season span{font-size:12px;color:var(--muted)}
+<!doctype html><html><head><meta charset=utf8><meta name="sr-ver" content="v446"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>.season{display:grid;gap:1px;padding:8px 10px;border-radius:10px;background:linear-gradient(90deg,rgba(224,112,40,.25),rgba(224,112,40,.06));border:1px solid rgba(224,112,40,.5);margin-top:8px}.season b{font:400 14px var(--f-game);color:#ffcf8a}.season span{font-size:12px;color:var(--muted)}
 .xbox{margin-top:8px;border:1px solid var(--glass-line);border-radius:10px;padding:6px 10px;background:rgba(255,255,255,.03)}.xbox summary{cursor:pointer;font:700 13px var(--f-label);letter-spacing:.04em;text-transform:uppercase;color:var(--ink);display:flex;justify-content:space-between}.xbox summary em{font-style:normal;color:var(--amber)}
 .bgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.bdg{display:grid;gap:1px;padding:7px;border-radius:8px;background:rgba(255,255,255,.04);opacity:.55}.bdg.on{opacity:1;background:rgba(255,171,31,.12)}.bdg b{font-size:12.5px}.bdg span{font-size:11px;color:var(--muted)}.bdg em{font-style:normal;font-size:11px;color:var(--amber)}
 .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.pgrid figure{margin:0;display:grid;gap:2px}.pgrid img{width:100%;border-radius:6px;display:block}.pgrid figcaption{font-size:10.5px;color:var(--muted);display:flex;justify-content:space-between;gap:4px}.pgrid figcaption b{color:var(--amber)}
@@ -156,6 +156,7 @@ body #paintShop,body #shop{z-index:40}
 <!-- v443: Excavator 360 photo wrapped twice (it's a ~180deg panorama) so the fence and ground sit at true height; smaller dirt underlay -->
 <!-- v444: Excavator 360 photo only in Cab view (Quick view = normal job world again); dirt underlay flush with the dig area (was 0.7 ft low, made the pit look like it hovered) -->
 <!-- v445: Excavator 360 photo squashed below the horizon to the 4.4 ft cab eye (photo was shot from ~8 ft) so its ground meets the 3D ground; fence sits back where it belongs -->
+<!-- v446: no-WebGL browsers get a clear "needs 3D graphics" screen instead of a crash on job start; phones held sideways in the browser get a "turn your phone upright" screen (the HUD only fits portrait) -->
 <!-- v439: full-job scope paused (PREP_PAUSED): every job is pour-only, Full job toggle hidden, prep drills hidden; Load the truck renamed Excavator sim (cab view kept) -->
 <!-- v438: live photo (3D hover/tilt parallax, swaying trees, water) on the 32 new Rockies/Atlantic/North photos: helper maps rendered from the job geometry -->
 <!-- v437: photo backdrops (after + before) for all 32 Rockies, Atlantic and North jobs; single-form prompt -->
@@ -605,6 +606,8 @@ body.fr #intro .card{visibility:hidden}#firstRun{z-index:15;background:linear-gr
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .toast.bad{border-left-color:var(--bad)} .toast.good{border-left-color:var(--good)} .toast.info{border-left-color:var(--bleed)}
 .nogl{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:16px;color:var(--muted)}
+#rotNote{display:none}
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){#rotNote{display:grid;position:fixed;inset:0;z-index:10000;place-content:center;gap:8px;text-align:center;padding:24px;background:#121311;color:#f2efe8;font-family:'Archivo Black',Impact,sans-serif;font-size:22px;line-height:1.3}#rotNote small{font-family:var(--f-label);font-size:14px;color:var(--muted)}}
 .dock{padding:8px;display:grid;gap:6px}
 .dock .btn{min-height:46px;font-size:14px}
 #thumb{padding:0;width:52px}
@@ -1360,4 +1363,5 @@ setTimeout(go,Math.max(0,2900-(performance.now()-BOOT.t0)))})()</script>
     if(now-last<2500){el.style.opacity=0;setTimeout(()=>history.back(),30);return}
     last=now;arm();el.style.opacity=1;clearTimeout(tm);tm=setTimeout(()=>el.style.opacity=0,1800)})})();
 </script>
+<div id="rotNote" aria-live="polite">Turn your phone upright<small>Slab Rush is built for holding the phone straight up.</small></div>
 </body></html>
